@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Settings · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="1">
+<main id="app"></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const app=document.getElementById('app');
+const row=(href,t)=>h('a',{href,className:'item',textContent:t});
+app.append(box('Settings',row('/profile.html','Profile manager'),row('/password.html','Change password'),row('/theme.html','Theme manager'),row('/about.html','About'),row('/guide.html','Veyra guide')),
+ box('Account',btn('Log out',async()=>{await api('/logout','POST');location.href='/login.html'}),btn('Delete account',async()=>{if(confirm('Permanently delete your account?')){await api('/account','DELETE');location.href='/signup.html'}},'danger')));
+run(()=>api('/me'))();
+</script></body></html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alerts · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="1"><main id="app"></main><div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const app=document.getElementById('app');
+run(async()=>{const n=await alerts(),none=()=>h('p',{className:'muted',textContent:'Nothing new.'});
+ const rows=a=>a.length?a:[none()];
+ app.append(box('Device notifications',btn('Turn on',enablePush)),
+  box('Friend requests',...rows(n.requests.map(person))),
+  box('New messages',...rows(n.unread.map(g=>h('a',{className:'item',href:'/?g='+g.id},h('span',{},h('b',{textContent:g.name}),h('small',{textContent:g.last})))))));
+ if(n.owner)app.append(box('Veyra Police reports',...rows(n.reports.map(r=>h('div',{className:'card'},h('b',{textContent:r.topic}),h('p',{className:'bio',textContent:r.details}),r.file&&(r.file_type.startsWith('image/')?h('img',{className:'media',src:`/api/reports/${r.id}/image`}):h('a',{href:`/api/reports/${r.id}/image`,textContent:'Open attached file'})),
+  h('small',{textContent:'Reported user'}),r.target&&person(r.target),h('small',{textContent:'Reported by @'+(r.reporter?.username||'deleted')}),btn(r.message?'Restore message':'Dismiss',async()=>{await api('/reports/'+r.id,'DELETE');location.reload()},'chip'),r.message&&btn('Delete message',async()=>{await api('/reports/'+r.id+'?remove=1','DELETE');location.reload()},'danger'))))));
+})();
+</script></body></html>

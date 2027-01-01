@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Friends · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="1">
+<main id="app"></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const app=document.getElementById('app'),found=h('div'),lists=h('div',{className:'stack'});
+const s=h('input',{placeholder:'Search by username'});
+s.oninput=run(async()=>{const v=s.value,r=await api('/search?q='+encodeURIComponent(v));if(v===s.value)found.replaceChildren(...r.map(person))});
+const invite=btn('Share my invite link',async()=>{const url=location.origin+'/signup.html?add='+(await api('/me')).profile.username;if(navigator.share)await navigator.share({url}).catch(()=>{});else{await navigator.clipboard.writeText(url);note('Link copied')}});
+const manual=form('Add friend',[input('username','Username')],async d=>{const u=await api('/users/'+encodeURIComponent(d.username.replace(/^@/,'')));await api(`/users/${u.id}/add`,'POST');note('Request sent')});
+app.append(box('Add people',invite,manual),box('Find people',s,found),lists);
+const load=run(async()=>{const m=await api('/me'),list=(t,a)=>box(t,...(a.length?a.map(person):[h('p',{className:'muted',textContent:'No one here yet.'})]));
+ m.friends.sort((a,b)=>b.online-a.online||a.full_name.localeCompare(b.full_name));
+ lists.replaceChildren(list('Friends · '+m.friends.filter(f=>f.online).length+' online',m.friends),list('Friend requests',m.requests),list('Blocked',m.blocked))});
+load();setInterval(load,10000);
+</script></body></html>

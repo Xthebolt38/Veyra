@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="">
+<main class="auth"><div class="split"><section class="side-form"><h1>Sign in</h1><form id="f"><input name="id" placeholder="Email" autocomplete="username" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required ><a href="/reset.html">Forgot your password?</a><button>SIGN IN</button></form></section><section class="side-blue"><h2>Create Account!</h2><p>Sign up if you still don’t have an account</p><a class="ghost" href="/signup.html">SIGN UP</a></section></div></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+submit('f',async d=>{await api('/login','POST',d);location.href='/'});
+</script></body></html>

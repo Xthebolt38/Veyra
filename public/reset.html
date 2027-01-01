@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reset password · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="">
+<main class="auth"><div class="split"><section class="side-form"><h1>Reset</h1><form id="ask"><input name="email" type="email" placeholder="Email" autocomplete="email" required><button>SEND LINK</button></form><form id="set" hidden><input name="password" type="password" placeholder="Password" autocomplete="new-password" required minlength="8"><button>SAVE PASSWORD</button></form></section><section class="side-blue"><h2>Remembered it?</h2><p>Go back and sign in</p><a class="ghost" href="/login.html">SIGN IN</a></section></div></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const q=Object.fromEntries(new URLSearchParams(location.search));
+if(q.secret){document.getElementById('ask').hidden=true;document.getElementById('set').hidden=false}
+submit('ask',async d=>note((await api('/forgot','POST',d)).message));
+submit('set',async d=>{note((await api('/reset','POST',{...q,...d})).message);setTimeout(()=>location.href='/login.html',1500)});
+</script></body></html>

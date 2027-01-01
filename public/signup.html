@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign up · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="">
+<main class="auth"><div class="split flip"><section class="side-form"><h1>Sign up</h1><form id="f"><input name="email" type="email" placeholder="Email" autocomplete="email" required><input name="password" type="password" placeholder="Password" autocomplete="new-password" required minlength="8"><label>Date of birth (18+ only)<input name="dob" type="date" required></label><small>Password needs 8 or more characters</small><button>SIGN UP</button></form></section><section class="side-blue"><h2>Welcome Back!</h2><p>Already have an account?</p><a class="ghost" href="/login.html">SIGN IN</a></section></div></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+submit('f',async d=>{await api('/register','POST',d);const a=new URLSearchParams(location.search).get('add');location.href=a?'/profile.html?u='+encodeURIComponent(a):'/'});
+</script></body></html>

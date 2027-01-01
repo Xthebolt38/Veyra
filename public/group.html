@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Group · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body class="" data-nav="1">
+<main id="app"></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const q=new URLSearchParams(location.search),id=q.get('g'),token=q.get('invite'),app=document.getElementById('app'),url='/groups/'+id;
+const fields=(g={})=>[input('name','Group name','text',{value:g.name||''}),input('description','Description','text',{value:g.description||'',required:false})];
+run(async()=>{
+ if(token){const g=await api('/invite/'+token);return app.append(box(g.name,h('p',{textContent:g.description}),h('p',{textContent:g.count+' members'}),btn('Join group',async()=>location.href='/?g='+(await api('/invite/'+token,'POST')).id)))}
+ if(!id)return app.append(box('New group',form('Create group',[...fields(),input('members','Usernames, separated by commas','text',{required:false})],async d=>location.href='/?g='+(await api('/groups','POST',d)).id)));
+ const g=await api(url),staff=g.myRole!=='member',boss=g.myRole==='owner';
+ const act=(u,a)=>btn(a,async()=>{if(confirm(a+' @'+u.username+'?')){await api(`${url}/members/${u.id}/${a}`,'POST');location.reload()}},'chip');
+ app.append(...[box(g.name,h('p',{textContent:g.description}),h('a',{href:'/?g='+id,textContent:'← Back to chat'})),
+  box(g.count+' members',...g.members.map(u=>h('div',{className:'line'},person(u),h('small',{textContent:u.role}),staff&&u.role!=='owner'&&(boss||u.role==='member')&&act(u,'remove'),boss&&u.role!=='owner'&&act(u,u.role==='admin'?'demote':'promote'))),
+   staff&&form('Add member',[input('username','Username')],async d=>{await api(url+'/members','POST',d);location.reload()})),
+  staff&&!g.is_world&&box('Invite link',btn('Create link',async()=>{const link=location.origin+(await api(url+'/invite','POST')).path;app.append(box('Copy this link',h('input',{value:link,readOnly:true})));if(navigator.share)await navigator.share({url:link}).catch(()=>{})}),btn('Revoke all links',async()=>{await api(url+'/invite','DELETE');note('Links revoked')},'chip')),
+  boss&&box('Settings',form('Save',fields(g),async d=>{await api(url,'PUT',d);location.reload()}),!g.is_world&&btn('Delete group',async()=>{if(confirm('Delete this group?')){await api(url,'DELETE');location.href='/'}},'danger'))].filter(Boolean));
+})();
+</script></body></html>

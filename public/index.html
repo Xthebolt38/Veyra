@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chats · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body class="app" data-nav="1">
+<main class="chat"><aside><header><h1>Chats</h1><a class="chip" href="/group.html">+ New group</a></header><input id="find" placeholder="Search chats"><div id="list"></div></aside><section id="room"><header><a class="back" href="/">←</a><h2 id="title">Select a chat</h2><a id="info" class="chip" hidden>Info</a></header><div id="log"></div><p id="typing" class="muted"></p><form id="send" class="composer" hidden><label class="plus">+<input id="file" type="file" hidden></label><input name="body" placeholder="Message" maxlength="4000" required><button>Send</button></form></section></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get('g'),$=x=>document.getElementById(x);let groups=[],me,last;
+const draw=()=>$('list').replaceChildren(...groups.filter(g=>g.name.toLowerCase().includes($('find').value.toLowerCase())).map(g=>h('a',{href:'/?g='+g.id,className:'item'+(g.id===id?' on':'')},dot(pic({full_name:g.name,avatar_url:g.avatar_url}),g.online),h('span',{},h('b',{textContent:g.name}),h('small',{textContent:g.last||'No messages yet'})))));
+$('find').oninput=draw;
+const load=run(async()=>{const r=await api(`/groups/${id}/messages`);$('typing').textContent=r.typing.length?r.typing.join(', ')+(r.typing.length>1?' are':' is')+' typing…':'';
+ const sig=r.messages.map(m=>m.id).join();if(sig===last)return;last=sig;
+ $('log').replaceChildren(...r.messages.map(m=>{const u=m.profiles||{full_name:'Deleted user'},mine=m.sender_id===me.id,src='/api/files/'+m.id;
+  const media=m.file&&(/^image\/(jpeg|png|gif|webp)$/.test(m.file_type)?h('img',{src,className:'media'}):/^video\/(mp4|webm)$/.test(m.file_type)?h('video',{src,className:'media',controls:true,preload:'metadata'}):h('a',{href:src,textContent:'File: '+m.file_name}));
+  const bubble=h('div',{className:'bubble'},!mine&&h('a',{href:u.username?'/profile.html?u='+u.username:null},u.full_name,badge(u)),media,m.body&&h('p',{textContent:m.body}),h('small',{textContent:new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));
+  const options=[(mine||me.staff)&&['Delete message',async()=>{await api(`/groups/${id}/messages/${m.id}`,'DELETE');await load()}],!mine&&['Report and hide message',async()=>{await api('/hide/'+m.id,'POST');await load()}],!mine&&u.username&&['Report user',()=>location.href='/report.html?u='+u.username]].filter(Boolean);
+  if(options.length)longPress(bubble,()=>sheet(options));
+  return h('div',{className:'msg'+(mine?' mine':'')},!mine&&pic(u),bubble)}));
+ $('log').scrollTop=$('log').scrollHeight;});
+const list=run(async()=>{groups=await api('/groups');draw();const c=groups.find(g=>g.id===id);if(c?.at)store('seen:'+id,c.at);if(c)$('title').textContent=c.name+(c.online?' · online':'')});
+run(async()=>{await list();setInterval(list,10000);if(!id)return;document.body.classList.add('open');
+ const g=await api('/groups/'+id),c=groups.find(x=>x.id===id);me={id:g.me,staff:g.myRole!=='member'};if(!c?.username)$('title').textContent=g.name;
+ $('info').href=c?.username?'/profile.html?u='+c.username:'/group.html?g='+id;$('info').hidden=$('send').hidden=false;
+ await load();setInterval(load,3000)})();
+$('file').onchange=run(async()=>{const x=$('file').files[0];if(!x)return;if(x.size>500*1048576)throw new Error('Maximum size is 500 MB');note('Uploading…');
+ await api(`/groups/${id}/files?name=${encodeURIComponent(x.name)}&type=${encodeURIComponent(x.type)}`,'POST',new Blob([x],{type:'application/octet-stream'}));$('file').value='';note('Sent');await load()});
+let typed=0;$('send').body.oninput=()=>{if(Date.now()-typed>3000){typed=Date.now();api(`/groups/${id}/typing`,'POST').catch(()=>{})}};
+submit('send',async d=>{await api(`/groups/${id}/messages`,'POST',d);$('send').reset();await load()});
+</script></body></html>

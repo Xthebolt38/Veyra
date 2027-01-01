@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Report · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="1"><main id="app"></main><div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const app=document.getElementById('app'),name=new URLSearchParams(location.search).get('u');
+run(async()=>{const u=await api('/users/'+encodeURIComponent(name));
+ app.append(box('Report @'+u.username,form('Send report',[input('topic','Topic','text',{maxLength:80}),h('label',{},'What happened',h('textarea',{name:'details',rows:5,maxLength:1000})),input('image','Screenshot (optional, up to 10 MB)','file',{accept:'image/*',required:false})],async d=>{
+  const x=d.image?.size?d.image:null;
+  await api(`/reports/${u.id}?`+new URLSearchParams({topic:d.topic,details:d.details,type:x?x.type:''}),'POST',new Blob(x?[x]:[],{type:'application/octet-stream'}));
+  note('Report sent to Veyra Police');app.replaceChildren(box('Thank you',h('a',{href:'/',textContent:'Back to chats'})))})))})();
+</script></body></html>

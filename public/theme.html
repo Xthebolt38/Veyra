@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Theme · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body data-nav="1">
+<main id="app"></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const app=document.getElementById('app');
+const pick=(title,key,options,def)=>box(title,...options.map(([v,t])=>{const on=()=>{let c;try{c=localStorage[key]}catch{}return (c||def)===v};
+ return btn((on()?'● ':'○ ')+t,()=>{try{localStorage[key]=v}catch{}location.reload()},'chip')}));
+app.append(pick('Style','look',[['m1','Material 1'],['m2','Material 2'],['m3','Material 3'],['ios26','iOS 26'],['ios27','iOS 27']],'m3'),pick('Mode','theme',[['auto','Follow phone'],['light','White'],['dark','Dark']],'auto'),box('Accent colour',h('input',{type:'color',value:store('accent')||'#1a6ef5',onchange:e=>{store('accent',e.target.value);location.reload()}}),btn('Default colour',()=>{store('accent','');location.reload()},'chip')));
+</script></body></html>

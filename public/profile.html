@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Profile · Veyra</title><link rel="stylesheet" href="/style.css"><link rel="manifest" href="/manifest.json"></head>
+<body class="" data-nav="1">
+<main id="app"></main>
+<div id="msg" role="status"></div>
+<script src="/common.js"></script>
+<script>
+const app=document.getElementById('app'),name=new URLSearchParams(location.search).get('u');
+const share=u=>btn('Share profile',async()=>{const url=location.origin+'/profile.html?u='+u.username;if(navigator.share)await navigator.share({url}).catch(()=>{});else{await navigator.clipboard.writeText(url);note('Link copied')}},'chip');
+run(async()=>{
+ const p=(await api('/me')).profile;
+ if(name&&name!==p.username){const u=await api('/users/'+encodeURIComponent(name)),act=a=>async()=>{await api(`/users/${u.id}/${a}`,'POST');location.reload()};
+  const [label,a]={none:['Add friend','add'],sent:['Cancel request','remove'],incoming:['Accept request','accept'],friends:['Remove friend','remove']}[u.relation];
+  if(p.role==='owner'||p.role==='admin'){const mod=(t,a,warn)=>btn(t,async()=>{if(confirm(warn+' @'+u.username+'?')){await api(`/mod/${u.id}/${a}`,'POST');location.href='/'}},'danger');
+   app.append(box('Moderation',mod('Remove account','remove','Delete the account of'),mod('Ban','ban','Delete and permanently ban')))}
+  app.append(h('a',{className:'chip',href:'/report.html?u='+u.username,textContent:'Report user'}));
+  return app.append(box(u.full_name,person(u),h('p',{className:'bio',textContent:u.bio}),!u.blocked&&btn(label,act(a)),btn(u.blocked?'Unblock':'Block',async()=>{if(u.blocked||confirm('Block this user?'))await act(u.blocked?'unblock':'block')()},'danger'),share(u)))}
+ const bio=h('textarea',{name:'bio',rows:6,value:p.bio||''}),count=h('small');(bio.oninput=()=>{const n=bio.value?bio.value.split('\n').length:0;count.textContent=n+'/60 lines';bio.setCustomValidity(n>60?'Maximum 60 lines':'')})();
+ const file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',onchange:run(async()=>{await api('/avatar','PUT',file.files[0]);location.reload()})});
+ app.append(box('My profile',person(p),h('label',{},'Photo',file),form('Save profile',[input('full_name','Name','text',{value:p.full_name}),input('username','Username','text',{value:p.username}),h('label',{},'Bio',bio,count)],async d=>{await api('/profile','PUT',d);note('Saved')}),share(p)),
+  box('Platform',p.role!=='owner'&&form('Activate owner',[input('code','Owner code','password')],async d=>{await api('/owner','POST',d);location.reload()}),p.role==='owner'&&form('Update admin',[input('username','Username'),h('select',{name:'action'},h('option',{value:'add',textContent:'Add admin'}),h('option',{value:'remove',textContent:'Remove admin'}))],async d=>{await api('/platform/admins','POST',d);note('Updated')})))
+})();
+</script></body></html>
