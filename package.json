@@ -1,0 +1,17 @@
+{
+ "name": "veyra",
+ "private": true,
+ "scripts": {
+  "start": "node server.js",
+  "setup": "node setup.js"
+ },
+ "dependencies": {
+  "node-appwrite": "^33.1.0",
+  "cookie-parser": "^1",
+  "dotenv": "^16",
+  "express": "^5",
+  "express-rate-limit": "^7",
+  "web-push":"^3",
+  "helmet": "^8"
+ }
+}
